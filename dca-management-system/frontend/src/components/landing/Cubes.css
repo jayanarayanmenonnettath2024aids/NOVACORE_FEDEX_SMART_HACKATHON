@@ -1,0 +1,74 @@
+.default-animation {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  perspective: 1000px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.default-animation--scene {
+  display: grid;
+  transform-style: preserve-3d;
+  width: 100%;
+  height: 100%;
+  position: relative;
+}
+
+.cube {
+  position: relative;
+  transform-style: preserve-3d;
+  width: 100%;
+  height: 100%;
+}
+
+.cube-face {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  background-color: var(--cube-face-bg, #060010);
+  border: var(--cube-face-border, 1px solid #fff);
+  box-shadow: var(--cube-face-shadow, none);
+  backface-visibility: hidden; /* Optional: hides inside faces */
+}
+
+/* 
+   We assume the cube is a perfect cube. 
+   Since we don't know the exact pixel size in dynamic layouts, 
+   we can use a trick or we must rely on JS passing the size.
+   However, for a 3D cube, translateZ usually needs a length.
+   
+   If we use a fixed cubeSize in JS, we can set a CSS variable.
+   Let's assume we map the size to a variable in component or use a generic approach.
+   BUT, standard CSS `translateZ(50%)` refers to Z-axis which has 0 dimension relative to element? 
+   No, % in translateZ doesn't work.
+   
+   So we will use a common trick: 
+   The faces are typically assumed to be matched to the grid cell.
+   Use a large variable or JS to set it.
+   
+   Actually, the user's code DOES NOT pass a CSS variable for size.
+   But to make it work 'nicely', I'll update the component to pass '--cube-size-half'.
+   Or I can assume a fixed size if I use it with a fixed size prop.
+   
+   Let's infer typical Face Transforms assuming the component handles sizing via padding or explicit width.
+   Wait, the component sets `style={{ gridTemplateColumns... }}`.
+   The cubes inside take `width: 100%` of the cell.
+   
+   For now, I'll add the classes but might need to tweak the component to pass the size 
+   if I want it to be a real cube.
+   
+   HOWEVER, to save time/complexity, I will modify the `Cubes.tsx` to set `--cube-half-size`
+   based on the prop, OR I'll hardcode a reasonable default if dynamic.
+   
+   Let's stick to the user's provided code for `Cubes.tsx` but inject a small improvement 
+   to pass the variable or just handle it in CSS if I pass `cubeSize`.
+*/
+
+.cube-face--front  { transform: rotateY(0deg) translateZ(calc(var(--cube-size, 50px) / 2)); }
+.cube-face--back   { transform: rotateY(180deg) translateZ(calc(var(--cube-size, 50px) / 2)); }
+.cube-face--right  { transform: rotateY(90deg) translateZ(calc(var(--cube-size, 50px) / 2)); }
+.cube-face--left   { transform: rotateY(-90deg) translateZ(calc(var(--cube-size, 50px) / 2)); }
+.cube-face--top    { transform: rotateX(90deg) translateZ(calc(var(--cube-size, 50px) / 2)); }
+.cube-face--bottom { transform: rotateX(-90deg) translateZ(calc(var(--cube-size, 50px) / 2)); }

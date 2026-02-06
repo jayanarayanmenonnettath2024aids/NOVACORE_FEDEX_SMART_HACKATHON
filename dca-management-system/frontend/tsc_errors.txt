@@ -1,0 +1,5 @@
+﻿src/components/landing/SmoothScroll.tsx(9,13): error TS2353: Object literal may only specify known properties, and 'direction' does not exist in type 'LenisOptions'.
+src/components/ui/alert-dialog.tsx(80,33): error TS2698: Spread types may only be created from object types.
+src/components/ui/sheet.tsx(86,17): error TS2698: Spread types may only be created from object types.
+src/components/ui/sheet.tsx(90,25): error TS18046: 'child.props' is of type 'unknown'.
+src/components/ui/sheet.tsx(90,46): error TS18046: 'child.props' is of type 'unknown'.
