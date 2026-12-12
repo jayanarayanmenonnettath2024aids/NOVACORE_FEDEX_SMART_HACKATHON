@@ -11,6 +11,13 @@ interface AuthContextType {
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
+// Mock users for development
+const MOCK_USERS = [
+    { id: 'u1', name: 'FedEx Admin', email: 'admin@fedex.com', password: 'password123', role: 'ADMIN' as UserRole, token: 'mock-token-admin' },
+    { id: 'u2', name: 'DCA Manager', email: 'manager@dca-alpha.com', password: 'password123', role: 'DCA_MANAGER' as UserRole, dcaId: 'DCA-Alpha', token: 'mock-token-manager' },
+    { id: 'u3', name: 'Agent Smith', email: 'agent.smith@dca-alpha.com', password: 'password123', role: 'DCA_AGENT' as UserRole, dcaId: 'DCA-Alpha', token: 'mock-token-agent' },
+];
+
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
     const [user, setUser] = useState<User | null>(null);
 
@@ -23,6 +30,27 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }, []);
 
     const login = async (email: string, password: string): Promise<User | null> => {
+        // Try mock login first (for development)
+        const mockUser = MOCK_USERS.find(u => u.email === email && u.password === password);
+        if (mockUser) {
+            const user: User = {
+                id: mockUser.id,
+                name: mockUser.name,
+                email: mockUser.email,
+                role: mockUser.role,
+            };
+
+            // Store full data including token in localStorage
+            localStorage.setItem('dca_user', JSON.stringify({ 
+                ...user, 
+                token: mockUser.token, 
+                dcaId: mockUser.dcaId 
+            }));
+            setUser(user);
+            return user;
+        }
+
+        // Fallback to API if mock login fails
         try {
             const { data } = await api.post('/auth/login', { email, password });
 
